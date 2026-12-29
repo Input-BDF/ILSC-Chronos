@@ -122,11 +122,12 @@ class CalendarHandler:
             if timezone_id is not None:
                 logger.error(f"multiple timezone instances in calendar '{self.cal_name}': '{timezone_id}' and '{subcomp.tz_name}'")
             timezone_id = subcomp.tz_name
-        self.cal_timezone_info = zoneinfo.ZoneInfo(timezone_id)
 
         # compare with the time zone of the target calendar
         timezone_from_config = self.app_config.get("app", "timezone")
         target_timezone = zoneinfo.ZoneInfo(timezone_from_config)
+        # Empty calendars and all-day events may have no timezone component.
+        self.cal_timezone_info = zoneinfo.ZoneInfo(timezone_id) if timezone_id else target_timezone
         if target_timezone != self.cal_timezone_info:
             logger.warning(f"timezone of calendar ({self.cal_timezone_info}) is not the same as the target calendars timezone ({target_timezone})")
 
