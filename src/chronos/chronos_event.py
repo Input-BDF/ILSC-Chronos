@@ -281,7 +281,9 @@ class ChronosEvent:
 
             self.created = helpers.convert_to_date_or_utc_datetime(raw_dtstamp.dt)
             self.dt_start = helpers.convert_to_date_or_utc_datetime(raw_dtstart.dt)
-            self.dt_end = helpers.convert_to_date_or_utc_datetime(raw_dtend.dt)
+            # Event.end resolves DURATION and the RFC 5545 defaults when DTEND is absent.
+            end = raw_dtend.dt if raw_dtend is not None else self.ical.end
+            self.dt_end = helpers.convert_to_date_or_utc_datetime(end)
 
             self.date = self._get_ical_start_date()
 
